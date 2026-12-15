@@ -1,0 +1,745 @@
+<html lang="es">
+<!DOCTYPE html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taina Sáez Inmobiliaria | Casas y Apartamentos en Aragua</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --verde-oscuro: #132a1e;
+      --verde-medio: #1f4230;
+      --verde-acento: #2d5a42;
+      --beige-fondo: #f6f2ea;
+      --beige-tarjeta: #fbf9f5;
+      --beige-borde: #dfd6c5;
+      --texto-oscuro: #16231c;
+      --texto-suave: #55635b;
+      --dorado-suave: #b89b6a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--beige-fondo);
+      color: var(--texto-oscuro);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--verde-oscuro);
+      color: var(--beige-fondo);
+      padding: 1rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid rgba(246, 242, 234, 0.14);
+    }
+
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .marca { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.4px; }
+    .marca span { display: block; font-size: 0.75rem; color: #d8ccb8; font-weight: 400; }
+
+    .nav-botones { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    button, .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 0.65rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .btn-primario { background: var(--beige-fondo); color: var(--verde-oscuro); }
+    .btn-secundario { background: var(--verde-medio); color: var(--beige-fondo); border: 1px solid rgba(246,242,234,0.22); }
+    .btn-verde { background: var(--verde-oscuro); color: var(--beige-fondo); }
+    .btn-whatsapp { background: #1d6f42; color: #ffffff; }
+    .btn-peligro { background: #8c2d2d; color: #ffffff; }
+    .btn-suave { background: #ebe3d3; color: var(--verde-oscuro); }
+
+    .hero {
+      background: linear-gradient(135deg, var(--verde-oscuro) 0%, var(--verde-medio) 100%);
+      color: var(--beige-fondo);
+      padding: 2.5rem 1.25rem;
+      text-align: center;
+    }
+
+    .hero h1 { font-size: 1.85rem; margin-bottom: 0.6rem; }
+    .hero p { max-width: 680px; margin: 0 auto 1.2rem; color: #e8e0d1; font-size: 0.98rem; }
+
+    .contenedor { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1.25rem 3.5rem; }
+
+    .filtros {
+      background: var(--beige-tarjeta);
+      border: 1px solid var(--beige-borde);
+      border-radius: 16px;
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--verde-oscuro); margin-bottom: 0.3rem; }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--beige-borde);
+      background: #ffffff;
+      color: var(--texto-oscuro);
+      font-size: 0.92rem;
+    }
+
+    .grid-propiedades {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .tarjeta {
+      background: var(--beige-tarjeta);
+      border: 1px solid var(--beige-borde);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 16px rgba(19, 42, 30, 0.06);
+    }
+
+    .tarjeta img, .tarjeta video {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      background: #dcd3c2;
+    }
+
+    .sin-media {
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #e6dece;
+      color: var(--texto-suave);
+      font-size: 0.9rem;
+    }
+
+    .tarjeta-cuerpo { padding: 1rem; flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
+    .etiqueta { font-size: 0.75rem; font-weight: 700; color: var(--verde-acento); text-transform: uppercase; }
+    .precio { font-size: 1.2rem; font-weight: 800; color: var(--verde-oscuro); }
+    .ubicacion { font-size: 0.88rem; color: var(--texto-suave); }
+    .detalles-rapidos { font-size: 0.84rem; color: var(--texto-oscuro); display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .acciones { margin-top: auto; padding-top: 0.6rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .modal-fondo {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 24, 18, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+      overflow-y: auto;
+    }
+
+    .modal-fondo.activo { display: flex; }
+    .modal-caja {
+      background: var(--beige-tarjeta);
+      border-radius: 18px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.35rem;
+      border: 1px solid var(--beige-borde);
+    }
+
+    .galeria-detalle { display: grid; gap: 0.75rem; margin: 1rem 0; }
+    .galeria-detalle img, .galeria-detalle video { width: 100%; max-height: 360px; object-fit: cover; border-radius: 12px; }
+
+    .panel-admin {
+      background: var(--beige-tarjeta);
+      border: 1px solid var(--beige-borde);
+      border-radius: 16px;
+      padding: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem; }
+    .full { grid-column: 1 / -1; }
+    .lista-admin-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--beige-borde);
+    }
+
+    .estado-msg { margin-top: 0.6rem; font-size: 0.88rem; font-weight: 600; color: var(--verde-acento); }
+    .oculto { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="marca">
+        Taina Sáez Inmobiliaria
+        <span>Estado Aragua, Venezuela</span>
+      </div>
+      <div class="nav-botones">
+        <button class="btn-primario" onclick="mostrarVista('catalogo')">Catálogo</button>
+        <button class="btn-secundario" onclick="mostrarVista('admin')">Panel Privado</button>
+        <a class="btn btn-whatsapp" href="https://wa.me/584220074131?text=Hola%20Taina%20S%C3%A1ez%20Inmobiliaria%2C%20quiero%20informaci%C3%B3n%20sobre%20sus%20inmuebles%20en%20Aragua." target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="hero-seccion">
+    <h1>Casas y Apartamentos en Todo Aragua</h1>
+    <p>Asesoría inmobiliaria profesional en Maracay, Girardot, Mario Briceño Iragorry, Santiago Mariño, Zamora, Ribas y demás municipios de Aragua.</p>
+    <a class="btn btn-whatsapp" href="https://wa.me/584220074131?text=Hola%2C%20quisiera%20contactar%20con%20Taina%20S%C3%A1ez%20Inmobiliaria." target="_blank" rel="noopener">Contactar al 0422-0074131</a>
+  </section>
+
+  <main class="contenedor">
+    <section id="vista-catalogo">
+      <div class="filtros">
+        <div>
+          <label for="filtro-tipo">Tipo de inmueble</label>
+          <select id="filtro-tipo" onchange="filtrarPropiedades()">
+            <option value="">Todos</option>
+            <option value="Casa">Casa</option>
+            <option value="Apartamento">Apartamento</option>
+          </select>
+        </div>
+        <div>
+          <label for="filtro-operacion">Operación</label>
+          <select id="filtro-operacion" onchange="filtrarPropiedades()">
+            <option value="">Todas</option>
+            <option value="Venta">Venta</option>
+            <option value="Alquiler">Alquiler</option>
+          </select>
+        </div>
+        <div>
+          <label for="filtro-municipio">Municipio (Aragua)</label>
+          <select id="filtro-municipio" onchange="filtrarPropiedades()">
+            <option value="">Todo Aragua</option>
+            <option value="Girardot">Girardot (Maracay)</option>
+            <option value="Mario Briceño Iragorry">Mario Briceño Iragorry</option>
+            <option value="Santiago Mariño">Santiago Mariño (Turmero)</option>
+            <option value="José Félix Ribas">José Félix Ribas (La Victoria)</option>
+            <option value="Zamora">Zamora (Villa de Cura)</option>
+            <option value="Sucre">Sucre (Cagua)</option>
+            <option value="Libertador">Libertador (Palo Negro)</option>
+            <option value="Francisco Linares Alcántara">Francisco Linares Alcántara</option>
+            <option value="Ocumare de la Costa de Oro">Ocumare de la Costa de Oro</option>
+            <option value="San Sebastián">San Sebastián</option>
+            <option value="San Casimiro">San Casimiro</option>
+            <option value="Camatagua">Camatagua</option>
+            <option value="Urdaneta">Urdaneta</option>
+            <option value="Revenga">Revenga</option>
+            <option value="Bolívar">Bolívar</option>
+            <option value="Santos Michelena">Santos Michelena</option>
+            <option value="Tovar">Tovar (Colonia Tovar)</option>
+            <option value="José Ángel Lamas">José Ángel Lamas</option>
+          </select>
+        </div>
+        <div>
+          <label for="filtro-sector">Sector o urbanización</label>
+          <input type="text" id="filtro-sector" placeholder="Ej. El Castaño, San Jacinto..." oninput="filtrarPropiedades()" />
+        </div>
+        <div>
+          <label for="filtro-precio-max">Precio máximo (USD)</label>
+          <input type="number" id="filtro-precio-max" placeholder="Sin límite" min="0" oninput="filtrarPropiedades()" />
+        </div>
+      </div>
+
+      <div id="grid-propiedades" class="grid-propiedades"></div>
+    </section>
+
+    <section id="vista-admin" class="oculto">
+      <div id="bloque-login" class="panel-admin">
+        <h2>Acceso Privado — Administradores</h2>
+        <p class="ubicacion" style="margin: 0.4rem 0 1rem;">Inicia sesión con tu correo y contraseña registrados en Supabase.</p>
+        <form onsubmit="iniciarSesion(event)" class="form-grid">
+          <div>
+            <label for="login-email">Correo electrónico</label>
+            <input type="email" id="login-email" required />
+          </div>
+          <div>
+            <label for="login-password">Contraseña</label>
+            <input type="password" id="login-password" required />
+          </div>
+          <div class="full">
+            <button type="submit" class="btn-verde">Iniciar sesión</button>
+          </div>
+        </form>
+        <div id="login-msg" class="estado-msg"></div>
+      </div>
+
+      <div id="bloque-gestion" class="oculto">
+        <div class="panel-admin">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+            <div>
+              <h2 id="titulo-formulario">Publicar Nuevo Inmueble</h2>
+              <p id="usuario-actual" class="ubicacion"></p>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <button class="btn-suave" onclick="limpiarFormulario()">Limpiar</button>
+              <button class="btn-peligro" onclick="cerrarSesion()">Cerrar sesión</button>
+            </div>
+          </div>
+
+          <form onsubmit="guardarPropiedad(event)" class="form-grid">
+            <input type="hidden" id="prop-id" />
+            <div>
+              <label for="prop-titulo">Título del inmueble</label>
+              <input type="text" id="prop-titulo" placeholder="Ej. Casa en El Castaño" required />
+            </div>
+            <div>
+              <label for="prop-tipo">Tipo</label>
+              <select id="prop-tipo" required>
+                <option value="Casa">Casa</option>
+                <option value="Apartamento">Apartamento</option>
+              </select>
+            </div>
+            <div>
+              <label for="prop-operacion">Operación</label>
+              <select id="prop-operacion" required>
+                <option value="Venta">Venta</option>
+                <option value="Alquiler">Alquiler</option>
+              </select>
+            </div>
+            <div>
+              <label for="prop-precio">Precio</label>
+              <input type="number" id="prop-precio" step="any" min="0" required />
+            </div>
+            <div>
+              <label for="prop-moneda">Moneda</label>
+              <select id="prop-moneda">
+                <option value="USD">USD ($)</option>
+                <option value="VES">VES (Bs.)</option>
+              </select>
+            </div>
+            <div>
+              <label for="prop-municipio">Municipio</label>
+              <select id="prop-municipio" required>
+                <option value="Girardot">Girardot (Maracay)</option>
+                <option value="Mario Briceño Iragorry">Mario Briceño Iragorry</option>
+                <option value="Santiago Mariño">Santiago Mariño (Turmero)</option>
+                <option value="José Félix Ribas">José Félix Ribas (La Victoria)</option>
+                <option value="Zamora">Zamora (Villa de Cura)</option>
+                <option value="Sucre">Sucre (Cagua)</option>
+                <option value="Libertador">Libertador (Palo Negro)</option>
+                <option value="Francisco Linares Alcántara">Francisco Linares Alcántara</option>
+                <option value="Ocumare de la Costa de Oro">Ocumare de la Costa de Oro</option>
+                <option value="San Sebastián">San Sebastián</option>
+                <option value="San Casimiro">San Casimiro</option>
+                <option value="Camatagua">Camatagua</option>
+                <option value="Urdaneta">Urdaneta</option>
+                <option value="Revenga">Revenga</option>
+                <option value="Bolívar">Bolívar</option>
+                <option value="Santos Michelena">Santos Michelena</option>
+                <option value="Tovar">Tovar (Colonia Tovar)</option>
+                <option value="José Ángel Lamas">José Ángel Lamas</option>
+              </select>
+            </div>
+            <div>
+              <label for="prop-sector">Sector / Urbanización</label>
+              <input type="text" id="prop-sector" placeholder="Ej. Base Aragua" required />
+            </div>
+            <div>
+              <label for="prop-habitaciones">Habitaciones</label>
+              <input type="number" id="prop-habitaciones" min="0" value="3" required />
+            </div>
+            <div>
+              <label for="prop-banos">Baños</label>
+              <input type="number" id="prop-banos" step="0.5" min="0" value="2" required />
+            </div>
+            <div>
+              <label for="prop-metros">Metros cuadrados (m²)</label>
+              <input type="number" id="prop-metros" step="any" min="0" />
+            </div>
+            <div>
+              <label for="prop-estacionamientos">Estacionamientos</label>
+              <input type="number" id="prop-estacionamientos" min="0" value="1" />
+            </div>
+            <div class="full">
+              <label for="prop-descripcion">Descripción detallada</label>
+              <textarea id="prop-descripcion" rows="3" placeholder="Distribución, acabados, conjuntos, servicios, documentos..."></textarea>
+            </div>
+            <div>
+              <label for="prop-fotos">Fotografías (puedes seleccionar varias)</label>
+              <input type="file" id="prop-fotos" accept="image/*" multiple />
+            </div>
+            <div>
+              <label for="prop-videos">Videos (puedes seleccionar uno o varios)</label>
+              <input type="file" id="prop-videos" accept="video/*" multiple />
+            </div>
+            <div class="full">
+              <button type="submit" id="btn-guardar-prop" class="btn-verde">Guardar Inmueble</button>
+            </div>
+          </form>
+          <div id="admin-msg" class="estado-msg"></div>
+        </div>
+
+        <div class="panel-admin">
+          <h3>Inmuebles Publicados</h3>
+          <div id="lista-admin-propiedades"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-detalle" class="modal-fondo" onclick="cerrarModalFondo(event)">
+    <div class="modal-caja" id="contenido-modal"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://ygdyavrhviifaancrhdg.supabase.co";
+    const SUPABASE_ANON_KEY = "https://ygdyavrhviifaancrhdg.supabase.co/rest/v1/";
+    const BUCKET_MEDIA = "media-propiedades";
+    const WHATSAPP_NUMERO = "584220074131";
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let propiedadesCache = [];
+    let editandoPropiedad = null;
+
+    function mostrarVista(vista) {
+      document.getElementById("vista-catalogo").classList.toggle("oculto", vista !== "catalogo");
+      document.getElementById("vista-admin").classList.toggle("oculto", vista !== "admin");
+      document.getElementById("hero-seccion").classList.toggle("oculto", vista !== "catalogo");
+      if (vista === "catalogo") cargarPropiedades();
+      if (vista === "admin") verificarSesion();
+    }
+
+    async function cargarPropiedades() {
+      const grid = document.getElementById("grid-propiedades");
+      grid.innerHTML = "<p>Cargando inmuebles...</p>";
+      const { data, error } = await db
+        .from("propiedades")
+        .select("*")
+        .order("creado_en", { ascending: false });
+
+      if (error) {
+        grid.innerHTML = "<p>Error al cargar inmuebles: " + error.message + "</p>";
+        return;
+      }
+      propiedadesCache = data || [];
+      filtrarPropiedades();
+    }
+
+    function filtrarPropiedades() {
+      const tipo = document.getElementById("filtro-tipo").value;
+      const operacion = document.getElementById("filtro-operacion").value;
+      const municipio = document.getElementById("filtro-municipio").value;
+      const sector = document.getElementById("filtro-sector").value.trim().toLowerCase();
+      const precioMax = parseFloat(document.getElementById("filtro-precio-max").value);
+
+      const filtradas = propiedadesCache.filter((p) => {
+        if (tipo && p.tipo !== tipo) return false;
+        if (operacion && p.operacion !== operacion) return false;
+        if (municipio && p.municipio !== municipio) return false;
+        if (sector && !(p.sector || "").toLowerCase().includes(sector)) return false;
+        if (!isNaN(precioMax) && Number(p.precio) > precioMax) return false;
+        return true;
+      });
+
+      renderizarCatalogo(filtradas);
+    }
+
+    function renderizarCatalogo(lista) {
+      const grid = document.getElementById("grid-propiedades");
+      if (!lista.length) {
+        grid.innerHTML = "<p>No hay inmuebles que coincidan con los filtros seleccionados.</p>";
+        return;
+      }
+
+      grid.innerHTML = lista.map((p) => {
+        const fotoPortada = Array.isArray(p.fotos) && p.fotos.length ? p.fotos[0] : null;
+        const videoPortada = !fotoPortada && Array.isArray(p.videos) && p.videos.length ? p.videos[0] : null;
+        const mediaHtml = fotoPortada
+          ? `<img src="${fotoPortada}" alt="${escapar(p.titulo)}" loading="lazy" />`
+          : videoPortada
+          ? `<video src="${videoPortada}" muted playsinline controls></video>`
+          : `<div class="sin-media">Sin foto o video aún</div>`;
+
+        const textoWa = encodeURIComponent(
+          `Hola Taina Sáez Inmobiliaria, me interesa el inmueble: ${p.titulo} (${p.tipo} en ${p.operacion}) en ${p.sector}, ${p.municipio}, Aragua.`
+        );
+
+        return `
+          <article class="tarjeta">
+            ${mediaHtml}
+            <div class="tarjeta-cuerpo">
+              <div class="etiqueta">${escapar(p.tipo)} · ${escapar(p.operacion)}</div>
+              <h3>${escapar(p.titulo)}</h3>
+              <div class="precio">${p.moneda === "VES" ? "Bs." : "$"} ${Number(p.precio).toLocaleString("es-VE")} ${escapar(p.moneda || "USD")}</div>
+              <div class="ubicacion">${escapar(p.sector)}, Mpío. ${escapar(p.municipio)}, Aragua</div>
+              <div class="detalles-rapidos">
+                <span>${p.habitaciones} hab.</span>
+                <span>${p.banos} baños</span>
+                ${p.metros_cuadrados ? `<span>${p.metros_cuadrados} m²</span>` : ""}
+                ${p.estacionamientos ? `<span>${p.estacionamientos} est.</span>` : ""}
+              </div>
+              <div class="acciones">
+                <button class="btn-verde" onclick="verDetalle('${p.id}')">Ver detalles</button>
+                <a class="btn btn-whatsapp" href="https://wa.me/${WHATSAPP_NUMERO}?text=${textoWa}" target="_blank" rel="noopener">WhatsApp</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function verDetalle(id) {
+      const p = propiedadesCache.find((item) => item.id === id);
+      if (!p) return;
+
+      const fotosHtml = (p.fotos || []).map((url) => `<img src="${url}" alt="${escapar(p.titulo)}" />`).join("");
+      const videosHtml = (p.videos || []).map((url) => `<video src="${url}" controls playsinline></video>`).join("");
+      const textoWa = encodeURIComponent(
+        `Hola Taina Sáez Inmobiliaria, deseo más información sobre "${p.titulo}" en ${p.sector}, ${p.municipio}, Aragua.`
+      );
+
+      document.getElementById("contenido-modal").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <span class="etiqueta">${escapar(p.tipo)} · ${escapar(p.operacion)}</span>
+          <button class="btn-suave" onclick="cerrarModal()">Cerrar</button>
+        </div>
+        <h2 style="margin-top:0.35rem;">${escapar(p.titulo)}</h2>
+        <div class="precio" style="margin:0.4rem 0;">${p.moneda === "VES" ? "Bs." : "$"} ${Number(p.precio).toLocaleString("es-VE")} ${escapar(p.moneda || "USD")}</div>
+        <p class="ubicacion"><strong>Ubicación:</strong> ${escapar(p.sector)}, Municipio ${escapar(p.municipio)}, estado Aragua.</p>
+        <div class="detalles-rapidos" style="margin:0.75rem 0;">
+          <span><strong>Habitaciones:</strong> ${p.habitaciones}</span>
+          <span><strong>Baños:</strong> ${p.banos}</span>
+          ${p.metros_cuadrados ? `<span><strong>Área:</strong> ${p.metros_cuadrados} m²</span>` : ""}
+          ${p.estacionamientos ? `<span><strong>Estacionamientos:</strong> ${p.estacionamientos}</span>` : ""}
+        </div>
+        <p style="margin-bottom:0.75rem;">${escapar(p.descripcion || "Sin descripción adicional.")}</p>
+        <div class="galeria-detalle">${fotosHtml}${videosHtml}</div>
+        <a class="btn btn-whatsapp" style="width:100%;" href="https://wa.me/${WHATSAPP_NUMERO}?text=${textoWa}" target="_blank" rel="noopener">Consultar por WhatsApp (0422-0074131)</a>
+      `;
+      document.getElementById("modal-detalle").classList.add("activo");
+    }
+
+    function cerrarModal() {
+      document.getElementById("modal-detalle").classList.remove("activo");
+    }
+
+    function cerrarModalFondo(e) {
+      if (e.target.id === "modal-detalle") cerrarModal();
+    }
+
+    async function verificarSesion() {
+      const { data: { session } } = await db.auth.getSession();
+      const logueado = !!session;
+      document.getElementById("bloque-login").classList.toggle("oculto", logueado);
+      document.getElementById("bloque-gestion").classList.toggle("oculto", !logueado);
+      if (logueado) {
+        document.getElementById("usuario-actual").textContent = "Sesión activa: " + session.user.email;
+        await cargarListaAdmin();
+      }
+    }
+
+    async function iniciarSesion(e) {
+      e.preventDefault();
+      const msg = document.getElementById("login-msg");
+      msg.textContent = "Verificando credenciales...";
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        msg.textContent = "Error al iniciar sesión: " + error.message;
+        return;
+      }
+      msg.textContent = "";
+      verificarSesion();
+    }
+
+    async function cerrarSesion() {
+      await db.auth.signOut();
+      limpiarFormulario();
+      verificarSesion();
+    }
+
+    async function subirArchivos(files, carpeta) {
+      const urls = [];
+      for (const file of files) {
+        const extension = file.name.split(".").pop() || "bin";
+        const ruta = `${carpeta}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
+        const { error } = await db.storage.from(BUCKET_MEDIA).upload(ruta, file, { upsert: false });
+        if (error) throw error;
+        const { data } = db.storage.from(BUCKET_MEDIA).getPublicUrl(ruta);
+        urls.push(data.publicUrl);
+      }
+      return urls;
+    }
+
+    async function guardarPropiedad(e) {
+      e.preventDefault();
+      const msg = document.getElementById("admin-msg");
+      const btn = document.getElementById("btn-guardar-prop");
+      btn.disabled = true;
+      msg.textContent = "Guardando inmueble y subiendo archivos...";
+
+      try {
+        const id = document.getElementById("prop-id").value;
+        const fotosInput = document.getElementById("prop-fotos").files;
+        const videosInput = document.getElementById("prop-videos").files;
+
+        const nuevasFotos = fotosInput.length ? await subirArchivos(fotosInput, "fotos") : [];
+        const nuevosVideos = videosInput.length ? await subirArchivos(videosInput, "videos") : [];
+
+        const fotosFinales = id && editandoPropiedad
+          ? [...(editandoPropiedad.fotos || []), ...nuevasFotos]
+          : nuevasFotos;
+
+        const videosFinales = id && editandoPropiedad
+          ? [...(editandoPropiedad.videos || []), ...nuevosVideos]
+          : nuevosVideos;
+
+        const payload = {
+          titulo: document.getElementById("prop-titulo").value.trim(),
+          tipo: document.getElementById("prop-tipo").value,
+          operacion: document.getElementById("prop-operacion").value,
+          precio: parseFloat(document.getElementById("prop-precio").value),
+          moneda: document.getElementById("prop-moneda").value,
+          municipio: document.getElementById("prop-municipio").value,
+          sector: document.getElementById("prop-sector").value.trim(),
+          habitaciones: parseInt(document.getElementById("prop-habitaciones").value, 10) || 0,
+          banos: parseFloat(document.getElementById("prop-banos").value) || 0,
+          metros_cuadrados: document.getElementById("prop-metros").value
+            ? parseFloat(document.getElementById("prop-metros").value)
+            : null,
+          estacionamientos: parseInt(document.getElementById("prop-estacionamientos").value, 10) || 0,
+          descripcion: document.getElementById("prop-descripcion").value.trim(),
+          fotos: fotosFinales,
+          videos: videosFinales
+        };
+
+        let error;
+        if (id) {
+          ({ error } = await db.from("propiedades").update(payload).eq("id", id));
+        } else {
+          ({ error } = await db.from("propiedades").insert([payload]));
+        }
+
+        if (error) throw error;
+
+        msg.textContent = id ? "Inmueble actualizado correctamente." : "Inmueble publicado correctamente.";
+        limpiarFormulario();
+        await cargarListaAdmin();
+      } catch (err) {
+        msg.textContent = "Error al guardar: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function prepararEdicion(id) {
+      const p = propiedadesCache.find((item) => item.id === id);
+      if (!p) return;
+      editandoPropiedad = p;
+      document.getElementById("prop-id").value = p.id;
+      document.getElementById("prop-titulo").value = p.titulo || "";
+      document.getElementById("prop-tipo").value = p.tipo || "Casa";
+      document.getElementById("prop-operacion").value = p.operacion || "Venta";
+      document.getElementById("prop-precio").value = p.precio || "";
+      document.getElementById("prop-moneda").value = p.moneda || "USD";
+      document.getElementById("prop-municipio").value = p.municipio || "Girardot";
+      document.getElementById("prop-sector").value = p.sector || "";
+      document.getElementById("prop-habitaciones").value = p.habitaciones ?? 0;
+      document.getElementById("prop-banos").value = p.banos ?? 0;
+      document.getElementById("prop-metros").value = p.metros_cuadrados ?? "";
+      document.getElementById("prop-estacionamientos").value = p.estacionamientos ?? 0;
+      document.getElementById("prop-descripcion").value = p.descripcion || "";
+      document.getElementById("titulo-formulario").textContent = "Editar Inmueble";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function limpiarFormulario() {
+      editandoPropiedad = null;
+      document.getElementById("prop-id").value = "";
+      document.getElementById("prop-titulo").value = "";
+      document.getElementById("prop-precio").value = "";
+      document.getElementById("prop-sector").value = "";
+      document.getElementById("prop-metros").value = "";
+      document.getElementById("prop-descripcion").value = "";
+      document.getElementById("prop-fotos").value = "";
+      document.getElementById("prop-videos").value = "";
+      document.getElementById("titulo-formulario").textContent = "Publicar Nuevo Inmueble";
+    }
+
+    async function eliminarPropiedad(id) {
+      if (!confirm("¿Seguro que deseas eliminar este inmueble?")) return;
+      const msg = document.getElementById("admin-msg");
+      const { error } = await db.from("propiedades").delete().eq("id", id);
+      if (error) {
+        msg.textContent = "Error al eliminar: " + error.message;
+        return;
+      }
+      msg.textContent = "Inmueble eliminado.";
+      await cargarListaAdmin();
+    }
+
+    async function cargarListaAdmin() {
+      const { data, error } = await db
+        .from("propiedades")
+        .select("*")
+        .order("creado_en", { ascending: false });
+
+      const cont = document.getElementById("lista-admin-propiedades");
+      if (error) {
+        cont.innerHTML = "<p>Error al cargar lista: " + error.message + "</p>";
+        return;
+      }
+      propiedadesCache = data || [];
+      if (!propiedadesCache.length) {
+        cont.innerHTML = "<p class='ubicacion' style='margin-top:0.5rem;'>Aún no hay inmuebles publicados.</p>";
+        return;
+      }
+
+      cont.innerHTML = propiedadesCache.map((p) => `
+        <div class="lista-admin-item">
+          <div>
+            <strong>${escapar(p.titulo)}</strong>
+            <div class="ubicacion">${escapar(p.tipo)} · ${escapar(p.sector)}, ${escapar(p.municipio)} · ${p.moneda === "VES" ? "Bs." : "$"} ${Number(p.precio).toLocaleString("es-VE")}</div>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn-suave" onclick="prepararEdicion('${p.id}')">Editar</button>
+            <button class="btn-peligro" onclick="eliminarPropiedad('${p.id}')">Eliminar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapar(texto) {
+      return String(texto ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    cargarPropiedades();
+  </script>
+</body>
+</html>
